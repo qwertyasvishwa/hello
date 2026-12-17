@@ -1,18 +1,18 @@
 const express = require('express');
-const app = express();
-const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
+const connectDB = require('./config/db');
 const userRoutes = require('./routes/userRoutes');
 
-mongoose.connect('mongodb+srv://anandhost:DYNGf7KKE0dGFs9Z@recluster.dawqed5.mongodb.net/userDB', {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-})
+module.exports = function start(prefix) {
+    const app = express();
+    app.use(express.json());
+    app.use(prefix, userRoutes);
+    const port = process.env.PORT || 3000;
+    return connectDB().then(() => app.listen(port, () => {
+        console.log(`Server is running on port ${port}`);
+    })).catch(() => {
+        console.error('MongoDB unavailable. Check MONGODB_URI.');
+        process.exitCode = 1;
+    });
+};
 
-app.use(express.json());
-app.use('/api/users', userRoutes);
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+if (require.main === module) module.exports('/api/users');
